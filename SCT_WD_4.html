@@ -1,0 +1,383 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --sky:#EBF4FF;--sky2:#C7E0FF;--ink:#1A2236;--ink2:#4A5568;--ink3:#9AA5B4;
+    --accent:#3B82F6;--accent2:#2563EB;--green:#10B981;--red:#EF4444;--amber:#F59E0B;
+    --purple:#8B5CF6;--card:#FFFFFF;--bg:#F0F4FF;--border:#E2E8F0;
+    --shadow:0 2px 12px rgba(59,130,246,.10);
+  }
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:0}
+  h1,h2{font-family:'Playfair Display',serif}
+  #app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+  #sidebar{background:var(--card);border-right:1px solid var(--border);padding:28px 20px;display:flex;flex-direction:column;gap:6px}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:28px}
+  .brand-icon{width:36px;height:36px;background:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center}
+  .brand-icon svg{width:20px;height:20px;fill:none;stroke:white;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+  .brand-name{font-size:15px;font-weight:700;color:var(--ink);line-height:1.1}
+  .brand-sub{font-size:11px;color:var(--ink3);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+  .sidebar-label{font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:var(--ink3);padding:8px 10px 4px}
+  .list-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;border:none;background:none;width:100%;text-align:left;font-family:inherit;font-size:13px;font-weight:500;color:var(--ink2);transition:all .15s}
+  .list-btn:hover{background:var(--sky);color:var(--accent)}
+  .list-btn.active{background:var(--sky2);color:var(--accent2);font-weight:600}
+  .list-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .list-count{margin-left:auto;font-size:11px;font-weight:600;background:var(--sky);color:var(--accent);border-radius:20px;padding:1px 7px;min-width:20px;text-align:center}
+  .list-btn.active .list-count{background:white}
+  .add-list-btn{display:flex;align-items:center;gap:8px;padding:9px 10px;border-radius:10px;cursor:pointer;border:1.5px dashed var(--border);background:none;width:100%;text-align:left;font-family:inherit;font-size:13px;color:var(--ink3);margin-top:6px;transition:all .15s}
+  .add-list-btn:hover{border-color:var(--accent);color:var(--accent);background:var(--sky)}
+  .stats-card{margin-top:auto;background:linear-gradient(135deg,#3B82F6,#8B5CF6);border-radius:14px;padding:16px;color:white}
+  .stats-title{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;opacity:.8;margin-bottom:12px}
+  .stats-row{display:flex;justify-content:space-between}
+  .stat-item{text-align:center}
+  .stat-num{font-size:22px;font-weight:700;line-height:1}
+  .stat-label{font-size:10px;opacity:.75;margin-top:2px}
+  .progress-bar{margin-top:12px;background:rgba(255,255,255,.25);border-radius:6px;height:5px;overflow:hidden}
+  .progress-fill{height:100%;background:white;border-radius:6px;transition:width .4s ease}
+  #main{padding:32px 36px;overflow-y:auto}
+  .main-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+  .main-title{font-size:28px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:10px}
+  .list-color-badge{width:12px;height:12px;border-radius:50%;flex-shrink:0}
+  .main-date{font-size:13px;color:var(--ink3);font-weight:500}
+  .filter-row{display:flex;gap:6px;margin-bottom:24px}
+  .filter-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:none;font-family:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;transition:all .15s}
+  .filter-btn:hover,.filter-btn.active{background:var(--accent);color:white;border-color:var(--accent)}
+  .add-task-card{background:var(--card);border-radius:16px;border:2px solid var(--border);padding:16px;margin-bottom:24px;transition:border-color .2s;box-shadow:var(--shadow)}
+  .add-task-card:focus-within{border-color:var(--accent)}
+  .add-row{display:flex;gap:10px;align-items:center}
+  .add-circle{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0}
+  #task-input{flex:1;border:none;outline:none;font-family:inherit;font-size:15px;color:var(--ink);background:transparent;font-weight:500}
+  #task-input::placeholder{color:var(--ink3)}
+  .add-meta{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border);align-items:center;flex-wrap:wrap}
+  .meta-btn{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;border:1px solid var(--border);background:none;font-family:inherit;font-size:12px;font-weight:500;color:var(--ink2);cursor:pointer;transition:all .15s}
+  .meta-btn:hover{background:var(--sky);border-color:var(--accent);color:var(--accent)}
+  .meta-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2}
+  #task-datetime{display:none;padding:5px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:12px;color:var(--ink)}
+  .add-submit{margin-left:auto;background:var(--accent);color:white;border:none;border-radius:10px;padding:8px 18px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;transition:all .15s}
+  .add-submit:hover{background:var(--accent2);transform:translateY(-1px)}
+  .add-submit:active{transform:translateY(0)}
+  #priority-select{padding:5px 10px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:12px;color:var(--ink);cursor:pointer;background:white}
+  .section-label{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--ink3);margin-bottom:10px;padding-left:4px}
+  .task-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+  .task-card{background:var(--card);border-radius:14px;border:1px solid var(--border);padding:14px 16px;display:flex;align-items:flex-start;gap:12px;transition:all .2s;box-shadow:0 1px 4px rgba(0,0,0,.04);animation:slideIn .2s ease}
+  @keyframes slideIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+  .task-card:hover{box-shadow:0 4px 16px rgba(59,130,246,.12);border-color:var(--sky2);transform:translateY(-1px)}
+  .task-card.done{opacity:.55;background:#FAFAFA}
+  .task-card.done .task-title{text-decoration:line-through;color:var(--ink3)}
+  .check-btn{width:22px;height:22px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;cursor:pointer;transition:all .2s;position:relative;margin-top:1px;background:none;display:flex;align-items:center;justify-content:center}
+  .check-btn:hover{border-color:var(--green)}
+  .check-btn.checked{background:var(--green);border-color:var(--green)}
+  .check-btn.checked::after{content:'✓';color:white;font-size:12px;font-weight:700;line-height:1}
+  .task-body{flex:1;min-width:0}
+  .task-title{font-size:14px;font-weight:600;color:var(--ink);line-height:1.4;word-break:break-word}
+  .task-meta-row{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
+  .task-date{font-size:11px;color:var(--ink3);display:flex;align-items:center;gap:3px}
+  .task-date svg{width:10px;height:10px;stroke:currentColor;fill:none;stroke-width:2}
+  .priority-badge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;letter-spacing:.3px}
+  .p-high{background:#FEE2E2;color:#DC2626}
+  .p-medium{background:#FEF3C7;color:#D97706}
+  .p-low{background:#D1FAE5;color:#059669}
+  .task-actions{display:flex;gap:4px;opacity:0;transition:opacity .15s;margin-top:1px}
+  .task-card:hover .task-actions{opacity:1}
+  .act-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:white;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;font-size:13px}
+  .act-btn:hover{background:var(--sky);border-color:var(--accent)}
+  .act-btn.del:hover{background:#FEE2E2;border-color:#FCA5A5}
+  .edit-area{display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--border)}
+  .edit-area.open{display:block}
+  .edit-input{width:100%;border:1.5px solid var(--sky2);border-radius:8px;padding:7px 10px;font-family:inherit;font-size:13px;outline:none;margin-bottom:6px;transition:border-color .15s}
+  .edit-input:focus{border-color:var(--accent)}
+  .edit-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .edit-dt{padding:5px 8px;border-radius:8px;border:1px solid var(--border);font-family:inherit;font-size:12px;color:var(--ink)}
+  .edit-save{padding:5px 14px;background:var(--accent);color:white;border:none;border-radius:8px;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer}
+  .edit-save:hover{background:var(--accent2)}
+  .edit-cancel{padding:5px 12px;background:none;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;color:var(--ink2);cursor:pointer}
+  .empty-state{text-align:center;padding:64px 24px;color:var(--ink3)}
+  .empty-icon{font-size:52px;margin-bottom:16px;opacity:.6}
+  .empty-title{font-size:17px;font-weight:600;color:var(--ink2);margin-bottom:6px}
+  .empty-sub{font-size:13px;line-height:1.6}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,34,54,.35);z-index:100;align-items:center;justify-content:center}
+  .modal-overlay.open{display:flex}
+  .modal{background:white;border-radius:20px;padding:28px;width:360px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:popIn .2s ease}
+  @keyframes popIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:scale(1)}}
+  .modal h2{font-size:20px;margin-bottom:20px;color:var(--ink)}
+  .modal label{display:block;font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--ink3);margin-bottom:5px;margin-top:14px}
+  .modal input[type=text]{width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:10px;font-family:inherit;font-size:14px;outline:none;color:var(--ink);transition:border-color .15s}
+  .modal input[type=text]:focus{border-color:var(--accent)}
+  .color-picker{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+  .color-swatch{width:26px;height:26px;border-radius:50%;cursor:pointer;border:3px solid transparent;transition:all .15s}
+  .color-swatch.sel{border-color:var(--ink);transform:scale(1.15)}
+  .modal-actions{display:flex;gap:8px;margin-top:20px}
+  .modal-cancel{flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border);background:none;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;color:var(--ink2)}
+  .modal-confirm{flex:2;padding:10px;border-radius:10px;border:none;background:var(--accent);color:white;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+  .modal-confirm:hover{background:var(--accent2)}
+  .overdue{color:#DC2626!important}
+  .soon{color:var(--amber)!important}
+</style>
+
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)">SkillCraft To-Do App</h2>
+
+<div id="app">
+  <div id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
+      </div>
+      <div>
+        <div class="brand-name">SkillCraft</div>
+        <div class="brand-sub">Task Manager</div>
+      </div>
+    </div>
+    <div class="sidebar-label">My Lists</div>
+    <div id="list-nav"></div>
+    <button class="add-list-btn" onclick="openModal()">
+      <span style="font-size:16px;line-height:1">+</span> New List
+    </button>
+    <div class="stats-card">
+      <div class="stats-title">Progress</div>
+      <div class="stats-row">
+        <div class="stat-item"><div class="stat-num" id="s-total">0</div><div class="stat-label">Total</div></div>
+        <div class="stat-item"><div class="stat-num" id="s-done">0</div><div class="stat-label">Done</div></div>
+        <div class="stat-item"><div class="stat-num" id="s-left">0</div><div class="stat-label">Left</div></div>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="main-header">
+      <div class="main-title">
+        <span class="list-color-badge" id="active-color-badge" style="background:#64748B"></span>
+        <span id="main-list-title">All Tasks</span>
+      </div>
+      <div class="main-date" id="today-date"></div>
+    </div>
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="setFilter('all',this)">All</button>
+      <button class="filter-btn" onclick="setFilter('active',this)">Active</button>
+      <button class="filter-btn" onclick="setFilter('done',this)">Completed</button>
+      <button class="filter-btn" onclick="setFilter('high',this)">High Priority</button>
+    </div>
+    <div class="add-task-card">
+      <div class="add-row">
+        <div class="add-circle"></div>
+        <input id="task-input" placeholder="Add a new task…" autocomplete="off" onkeydown="handleKey(event)"/>
+      </div>
+      <div class="add-meta">
+        <button class="meta-btn" onclick="toggleDt()">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+          Date & Time
+        </button>
+        <input type="datetime-local" id="task-datetime"/>
+        <select id="priority-select">
+          <option value="none">No priority</option>
+          <option value="low">Low</option>
+          <option value="medium">Medium</option>
+          <option value="high">High</option>
+        </select>
+        <button class="add-submit" onclick="addTask()">Add Task</button>
+      </div>
+    </div>
+    <div id="tasks-container"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="closeModalOut(event)">
+  <div class="modal">
+    <h2>Create New List</h2>
+    <label>List name</label>
+    <input type="text" id="new-list-name" placeholder="e.g. Work, Shopping, Personal…" onkeydown="if(event.key==='Enter')confirmNewList()"/>
+    <label>Color</label>
+    <div class="color-picker" id="color-picker"></div>
+    <div class="modal-actions">
+      <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+      <button class="modal-confirm" onclick="confirmNewList()">Create List</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#3B82F6','#10B981','#F59E0B','#EF4444','#8B5CF6','#EC4899','#06B6D4','#F97316'];
+let lists=[];
+let tasks=[];
+let activeList='all';
+let activeFilter='all';
+let newListColor=COLORS[0];
+
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2)}
+
+function fmtDate(dtStr){
+  if(!dtStr)return'';
+  const d=new Date(dtStr);
+  const now=new Date();
+  const diff=d-now;
+  const str=d.toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});
+  let cls='task-date';
+  if(diff<0)cls+=' overdue';
+  else if(diff<86400000)cls+=' soon';
+  return`<span class="${cls}"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>${str}</span>`;
+}
+
+function priorityBadge(p){
+  const map={high:['p-high','High'],medium:['p-medium','Medium'],low:['p-low','Low']};
+  const m=map[p];
+  return m?`<span class="priority-badge ${m[0]}">${m[1]}</span>`:'';
+}
+
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+function renderNav(){
+  const nav=document.getElementById('list-nav');
+  const allPending=tasks.filter(t=>!t.done).length;
+  let html=`<button class="list-btn ${activeList==='all'?'active':''}" onclick="setList('all')">
+    <span class="list-dot" style="background:#64748B"></span>All Tasks
+    <span class="list-count">${allPending}</span>
+  </button>`;
+  lists.forEach(l=>{
+    const c=tasks.filter(t=>t.list===l.id&&!t.done).length;
+    html+=`<button class="list-btn ${activeList===l.id?'active':''}" onclick="setList('${l.id}')">
+      <span class="list-dot" style="background:${l.color}"></span>${esc(l.name)}
+      <span class="list-count">${c}</span>
+    </button>`;
+  });
+  nav.innerHTML=html;
+}
+
+function renderStats(){
+  const total=tasks.length;
+  const done=tasks.filter(t=>t.done).length;
+  document.getElementById('s-total').textContent=total;
+  document.getElementById('s-done').textContent=done;
+  document.getElementById('s-left').textContent=total-done;
+  document.getElementById('progress-fill').style.width=(total?Math.round(done/total*100):0)+'%';
+}
+
+function renderTasks(){
+  let visible=tasks.filter(t=>activeList==='all'||t.list===activeList);
+  if(activeFilter==='active')visible=visible.filter(t=>!t.done);
+  else if(activeFilter==='done')visible=visible.filter(t=>t.done);
+  else if(activeFilter==='high')visible=visible.filter(t=>t.priority==='high');
+
+  const active=visible.filter(t=>!t.done);
+  const done=visible.filter(t=>t.done);
+  const container=document.getElementById('tasks-container');
+
+  if(!visible.length){
+    container.innerHTML=`<div class="empty-state">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">No tasks yet</div>
+      <div class="empty-sub">Type a task above and press Enter<br>or click "Add Task" to get started.</div>
+    </div>`;
+    return;
+  }
+
+  let html='';
+  if(active.length){
+    html+=`<div class="section-label">Tasks — ${active.length}</div><div class="task-list">`;
+    active.forEach(t=>{html+=taskCard(t);});
+    html+=`</div>`;
+  }
+  if(done.length){
+    html+=`<div class="section-label">Completed — ${done.length}</div><div class="task-list">`;
+    done.forEach(t=>{html+=taskCard(t);});
+    html+=`</div>`;
+  }
+  container.innerHTML=html;
+}
+
+function taskCard(task){
+  const listObj=lists.find(l=>l.id===task.list);
+  const listColor=listObj?listObj.color:'#64748B';
+  const listName=listObj?listObj.name:'All';
+  return`<div class="task-card ${task.done?'done':''}" id="card-${task.id}">
+    <button class="check-btn ${task.done?'checked':''}" onclick="toggle('${task.id}')"></button>
+    <div class="task-body">
+      <div class="task-title">${esc(task.title)}</div>
+      <div class="task-meta-row">
+        ${fmtDate(task.dt)}
+        ${priorityBadge(task.priority)}
+        ${listObj?`<span style="font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;background:${listColor}20;color:${listColor}">${esc(listName)}</span>`:''}
+      </div>
+      <div class="edit-area" id="edit-${task.id}">
+        <input class="edit-input" id="edit-text-${task.id}" value="${esc(task.title)}" onkeydown="if(event.key==='Enter')saveEdit('${task.id}')"/>
+        <div class="edit-row">
+          <input type="datetime-local" class="edit-dt" id="edit-dt-${task.id}" value="${task.dt||''}"/>
+          <select class="edit-dt" id="edit-pr-${task.id}">
+            ${['none','low','medium','high'].map(p=>`<option value="${p}"${task.priority===p?' selected':''}>${p==='none'?'No priority':p[0].toUpperCase()+p.slice(1)}</option>`).join('')}
+          </select>
+          <button class="edit-save" onclick="saveEdit('${task.id}')">Save</button>
+          <button class="edit-cancel" onclick="closeEdit('${task.id}')">Cancel</button>
+        </div>
+      </div>
+    </div>
+    <div class="task-actions">
+      <button class="act-btn" onclick="startEdit('${task.id}')" title="Edit">✏️</button>
+      <button class="act-btn del" onclick="deleteTask('${task.id}')" title="Delete">🗑️</button>
+    </div>
+  </div>`;
+}
+
+function render(){renderNav();renderStats();renderTasks();updateHeader();}
+
+function updateHeader(){
+  const badge=document.getElementById('active-color-badge');
+  const title=document.getElementById('main-list-title');
+  if(activeList==='all'){badge.style.background='#64748B';title.textContent='All Tasks';}
+  else{const l=lists.find(x=>x.id===activeList);if(l){badge.style.background=l.color;title.textContent=l.name;}}
+  document.getElementById('today-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'});
+}
+
+function setList(id){activeList=id;render();}
+function setFilter(f,el){activeFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');renderTasks();}
+
+function addTask(){
+  const inp=document.getElementById('task-input');
+  const dt=document.getElementById('task-datetime');
+  const pr=document.getElementById('priority-select');
+  const title=inp.value.trim();
+  if(!title)return;
+  const targetList=activeList==='all'?(lists[0]?.id||null):activeList;
+  tasks.unshift({id:uid(),list:targetList,title,done:false,priority:pr.value,dt:dt.value||''});
+  inp.value='';dt.value='';pr.value='none';dt.style.display='none';
+  render();
+}
+
+function handleKey(e){if(e.key==='Enter')addTask();}
+function toggleDt(){const d=document.getElementById('task-datetime');d.style.display=(d.style.display==='none'||!d.style.display)?'inline-block':'none';}
+function toggle(id){const t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;render();}
+function deleteTask(id){tasks=tasks.filter(x=>x.id!==id);render();}
+
+function startEdit(id){
+  document.querySelectorAll('.edit-area').forEach(e=>e.classList.remove('open'));
+  const ea=document.getElementById('edit-'+id);
+  if(ea){ea.classList.add('open');document.getElementById('edit-text-'+id).focus();}
+}
+function closeEdit(id){const ea=document.getElementById('edit-'+id);if(ea)ea.classList.remove('open');}
+function saveEdit(id){
+  const task=tasks.find(x=>x.id===id);if(!task)return;
+  const newTitle=document.getElementById('edit-text-'+id).value.trim();
+  if(newTitle)task.title=newTitle;
+  task.dt=document.getElementById('edit-dt-'+id).value||'';
+  task.priority=document.getElementById('edit-pr-'+id).value;
+  render();
+}
+
+function openModal(){
+  document.getElementById('color-picker').innerHTML=COLORS.map(c=>`<div class="color-swatch ${c===newListColor?'sel':''}" style="background:${c}" onclick="pickColor('${c}',this)"></div>`).join('');
+  document.getElementById('new-list-name').value='';
+  document.getElementById('modal-overlay').classList.add('open');
+  setTimeout(()=>document.getElementById('new-list-name').focus(),100);
+}
+function closeModal(){document.getElementById('modal-overlay').classList.remove('open');}
+function closeModalOut(e){if(e.target===document.getElementById('modal-overlay'))closeModal();}
+function pickColor(c,el){newListColor=c;document.querySelectorAll('.color-swatch').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');}
+function confirmNewList(){
+  const name=document.getElementById('new-list-name').value.trim();
+  if(!name)return;
+  const id='list-'+uid();
+  lists.push({id,name,color:newListColor});
+  closeModal();
+  setList(id);
+}
+
+render();
+</script>
